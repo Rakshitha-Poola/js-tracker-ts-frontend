@@ -3,28 +3,37 @@ import { useNavigate, Link } from "react-router-dom";
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [errorMsg, setErrorMsg] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [errorMsg, setErrorMsg] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
+  const [googleLoading, setGoogleLoading] = useState<boolean>(false);
+
+  interface GoogleResponse{
+    credential:string
+  }
+  interface DecodedToken {
+  role: string;
+  [key: string]: any; // allows other fields like email, iat, etc.
+}
+
 
   useEffect(() => {
     /* global google */
-    google.accounts.id.initialize({
+    window.google.accounts.id.initialize({
       client_id:
         "678377942873-n22g05drcqins1b7ba1ct7ah8vk69p8q.apps.googleusercontent.com",
       callback: handleGoogleResponse,
     });
 
-    google.accounts.id.renderButton(document.getElementById("googleLoginBtn"), {
+    window.google.accounts.id.renderButton(document.getElementById("googleLoginBtn"), {
       theme: "outline",
       size: "large",
       width: 300,
     });
   }, []);
 
-  const handleGoogleResponse = async (response) => {
+  const handleGoogleResponse = async (response:GoogleResponse) => {
     setGoogleLoading(true);
     setErrorMsg("");
 
@@ -38,7 +47,7 @@ export default function LoginPage() {
       const data = await res.json();
       if (res.ok && data.token) {
         localStorage.setItem("token", data.token);
-        const decoded = JSON.parse(atob(data.token.split(".")[1]));
+        const decoded:DecodedToken = JSON.parse(atob(data.token.split(".")[1]));
         navigate(decoded.role === "admin" ? "/admin" : "/");
       } else {
         setErrorMsg(data.message || "Google login failed");
@@ -50,7 +59,7 @@ export default function LoginPage() {
     setGoogleLoading(false);
   };
 
-  const handleLogin = async () => {
+  const handleLogin = async ():Promise<void> => {
     if (!email || !password) {
       setErrorMsg("All fields are required");
       return;

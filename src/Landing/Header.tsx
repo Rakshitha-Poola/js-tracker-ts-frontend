@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Menu, X, LogOut } from "lucide-react";
 
 const Header = () => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState<boolean>(false);
   // const navigate = useNavigate();
 
   const handleLogout = () => {

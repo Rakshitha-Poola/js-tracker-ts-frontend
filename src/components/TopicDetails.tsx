@@ -3,22 +3,23 @@ import { useParams, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle, Bookmark, StickyNote } from "lucide-react";
 import { useQuestions } from "../context/QuestionContext";
+import type { TopicType } from "../types/globalTypes.js";
+import type { BookmarkQuestionType } from "./Bookmarks.js";
 
-const TopicDetails = () => {
-  const { topicName } = useParams();
+const TopicDetails = ({ topicName }: { topicName: string }) => {
   const decodedName = decodeURIComponent(topicName);
   const { topics, updateQuestion, fetchTopicWithProgress } = useQuestions();
-  const [showNotesMap, setShowNotesMap] = useState({});
-  const [localNotes, setLocalNotes] = useState({});
-  const [debounceTimers, setDebounceTimers] = useState({});
+  const [showNotesMap, setShowNotesMap] = useState<Record<string, boolean>>({});
+  const [localNotes, setLocalNotes] = useState<Record<string, string>>({});
+  const [debounceTimers, setDebounceTimers] = useState<Record<string, ReturnType<typeof setTimeout>>>({});
 
   // Reload once & fetch topic
   useEffect(() => {
-    const topic = topics.find((t) => t.topicName === decodedName);
-    if (!topic) fetchTopicWithProgress(decodedName);
+    const foundTopic:TopicType | undefined = (topics as TopicType[]).find((t) => t.topicName === decodedName);
+    if (!foundTopic) fetchTopicWithProgress(decodedName);
   }, [decodedName, topics, fetchTopicWithProgress]);
 
-  const topic = topics.find((t) => t.topicName === decodedName);
+  const topic = (topics as TopicType[]).find((t) => t.topicName === decodedName);
 
   // ✅ Loader while fetching topic
   if (!topic || !topic.questions) {
@@ -33,11 +34,11 @@ const TopicDetails = () => {
     );
   }
 
-  const toggleDone = (q) => updateQuestion(topic._id, q._id, "Done", !q.Done);
-  const toggleBookmark = (q) => updateQuestion(topic._id, q._id, "Bookmark", !q.Bookmark);
-  const toggleNotes = (q) => setShowNotesMap((prev) => ({ ...prev, [q._id]: !prev[q._id] }));
+  const toggleDone = (q:BookmarkQuestionType) => updateQuestion(topic._id, q._id, "Done", !q.Done);
+  const toggleBookmark = (q:BookmarkQuestionType) => updateQuestion(topic._id, q._id, "Bookmark", !q.Bookmark);
+  const toggleNotes = (q:BookmarkQuestionType) => setShowNotesMap((prev) => ({ ...prev, [q._id]: !prev[q._id] }));
 
-  const handleNoteChange = (q, value) => {
+  const handleNoteChange = (q:BookmarkQuestionType, value:string) => {
     setLocalNotes((prev) => ({ ...prev, [q._id]: value }));
     setShowNotesMap((prev) => ({ ...prev, [q._id]: true }));
 

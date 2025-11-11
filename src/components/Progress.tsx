@@ -3,7 +3,24 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 
-const colorPalette = [
+export interface colorType{
+  bar:string
+}
+interface eachTopicProgressType{
+      topicName: string,
+      totalQuestions: number,
+      completed: number,
+      percentCompleted: number
+}
+interface topicProgressType{
+  message: string,
+    progress:eachTopicProgressType[]
+}
+interface totalProgressType{
+    totalPercent:number
+}
+
+const colorPalette:colorType[] = [
   { bar: "from-green-400 to-green-600" },
   { bar: "from-blue-400 to-blue-600" },
   { bar: "from-purple-400 to-purple-600" },
@@ -13,9 +30,9 @@ const colorPalette = [
 ];
 
 const Progress = () => {
-  const [topics, setTopics] = useState([]);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [totalProgress, setTotalProgress] = useState(null)
+  const [topics, setTopics] = useState<topicProgressType["progress"]>([]);
+  const [menuOpen, setMenuOpen] = useState<boolean>(false);
+  const [totalProgress, setTotalProgress] = useState<totalProgressType | null>(null)
   const token = localStorage.getItem("token")
   
 
@@ -49,7 +66,7 @@ const Progress = () => {
       const res = await fetch(`${import.meta.env.VITE_API_URL}/topic/all-topics/progress`, options)
       const data = await res.json();
       if(res.ok){
-        setTotalProgress(data.totalPercent)
+        setTotalProgress({ totalPercent: data.totalPercent })
       }
     } 
     progress()
@@ -57,7 +74,7 @@ const Progress = () => {
 
   // Calculate overall completion across all topics
   
-  const overallCompletion = totalProgress;
+  const overallCompletion:number = totalProgress?.totalPercent || 0;
 
   return (
     <div className="min-h-screen bg-gray-50 pb-16 px-2 md:px-20 font-poppins">
@@ -183,7 +200,7 @@ const Progress = () => {
             const total = topic.totalQuestions;
             const done = topic.completed;
             const percent = topic.percentCompleted;
-            const colors = colorPalette[i % colorPalette.length];
+            const colors = colorPalette[i % colorPalette.length] || { bar: "from-gray-400 to-gray-600" };
 
             return (
               <motion.div

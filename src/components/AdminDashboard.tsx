@@ -10,16 +10,17 @@ import {
   LogOut,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import type { UserProgressType, UsersType } from "../types/globalTypes";
 
 const AdminDashboard = () => {
-  const [users, setUsers] = useState([]);
-  const [selectedUser, setSelectedUser] = useState(null);
-  const [userProgress, setUserProgress] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [users, setUsers] = useState<UsersType[]>([]);
+  const [selectedUser, setSelectedUser] = useState<UserProgressType | null>(null);
+  const [userProgress, setUserProgress] = useState<UserProgressType["topicProgress"]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
 
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
-  const modalRef = useRef();
+  const modalRef = useRef<HTMLDivElement | null>(null);
 
   // Redirect if no token
   useEffect(() => {
@@ -53,7 +54,7 @@ const AdminDashboard = () => {
   }, [token]);
 
   // Fetch single user topic progress
-  const viewUserProgress = async (userId) => {
+  const viewUserProgress = async (userId:string) => {
     try {
       const res = await fetch(
         `${import.meta.env.VITE_API_URL}/admin/user/${userId}`,
@@ -66,6 +67,7 @@ const AdminDashboard = () => {
 
       const data = await res.json();
       setSelectedUser(data);
+      console.log(data)
       setUserProgress(data.topicProgress || []);
     } catch (err) {
       console.error("Error fetching user progress:", err);
@@ -80,8 +82,8 @@ const AdminDashboard = () => {
   };
 
   // Close modal on click outside
-  const handleOutsideClick = (e) => {
-    if (modalRef.current && !modalRef.current.contains(e.target)) {
+  const handleOutsideClick = (e:React.MouseEvent<HTMLDivElement>) => {
+    if (modalRef.current && !modalRef.current.contains(e.target as Node)) {
       setSelectedUser(null);
     }
   };
@@ -251,7 +253,7 @@ const AdminDashboard = () => {
                     </thead>
                     <tbody>
                       {userProgress.length > 0 ? (
-                        userProgress.map((topic) => (
+                        userProgress.map((topic:UserProgressType) => (
                           <tr
                             key={topic.topicId}
                             className="border-b border-gray-200 hover:bg-gray-50 transition-colors"
@@ -267,7 +269,7 @@ const AdminDashboard = () => {
                       ) : (
                         <tr>
                           <td
-                            colSpan="4"
+                            colSpan={4}
                             className="text-center text-gray-500 py-6"
                           >
                             No progress data available.

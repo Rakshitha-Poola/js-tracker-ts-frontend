@@ -1,7 +1,7 @@
 import { Navigate } from "react-router-dom"
 
 
-const ProtectedRoute = ({children}) => {
+const ProtectedRoute = ({children}:any) => {
   
     const token = localStorage.getItem('token')
     if(!token){

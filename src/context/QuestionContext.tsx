@@ -5,15 +5,30 @@ import React, {
   useEffect,
   useCallback,
 } from "react";
+import type { TopicType } from "../types/globalTypes.ts";
 
-const QuestionContext = createContext();
+interface QuestionContextType {
+  topics: TopicType[];
+  visibleTopics: TopicType[];
+  fetchTopics: () => Promise<void>;
+  fetchTopicWithProgress: (topicName: string) => Promise<void>;
+  updateQuestion: (
+    topicId: string,
+    questionId: string,
+    field: string,
+    value: any
+  ) => Promise<void>;
+  loading: boolean;
+}
+
+const QuestionContext = createContext<QuestionContextType | undefined>(undefined)
 
 // ✅ Custom throttle implementation
-function throttle(fn, delay) {
+function throttle<T extends (...args: any[]) => void>(fn: T, delay: number): T {
   let lastCall = 0;
-  let timeoutId;
+  let timeoutId: ReturnType<typeof setTimeout>;
 
-  return (...args) => {
+  return ((...args: Parameters<T>) => {
     const now = Date.now();
 
     if (now - lastCall >= delay) {
@@ -26,13 +41,14 @@ function throttle(fn, delay) {
         fn(...args);
       }, delay - (now - lastCall));
     }
-  };
+  }) as T;
 }
 
-export const QuestionProvider = ({ children }) => {
-  const [topics, setTopics] = useState([]);
-  const [visibleCount, setVisibleCount] = useState(5);
-  const [loading, setLoading] = useState(false);
+
+export const QuestionProvider = ({ children } : any) => {
+  const [topics, setTopics] = useState<TopicType[]>([]);
+  const [visibleCount, setVisibleCount] = useState<number>(5);
+  const [loading, setLoading] = useState<boolean>(false);
 
   const token =
     typeof window !== "undefined" ? localStorage.getItem("token") : null;
@@ -179,7 +195,7 @@ export const QuestionProvider = ({ children }) => {
   loading,
 }}
     >
-      {children}
+      ({children})
     </QuestionContext.Provider>
   );
 };

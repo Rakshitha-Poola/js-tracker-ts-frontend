@@ -10,7 +10,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import AdminDashboard from "./components/AdminDashboard";
 import AdminRoute from "./components/AdminRoute";
 
-const App = () => {
+const App:React.FC  = ()=> {
   return (
     <div>
       <Routes>

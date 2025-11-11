@@ -2,14 +2,14 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 export default function Register() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [name, setName] = useState<string>("");
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
 
   const navigate = useNavigate();
 
-  const handleRegister = async (e) => {
+  const handleRegister = async (e:any) => {
     e.preventDefault(); // prevent page reload
     setLoading(true);
 

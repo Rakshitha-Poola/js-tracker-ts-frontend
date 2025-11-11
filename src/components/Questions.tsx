@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, type JSX } from "react";
 import { motion } from "framer-motion";
 import { useNavigate, Link } from "react-router-dom";
 import {
@@ -11,15 +11,24 @@ import {
   Menu,
   X,
 } from "lucide-react";
+import type { AllTopicQuestionTypes } from "../types/globalTypes.ts";
+import type { AllTopicTypes } from "../types/globalTypes.js";
 
-const topicIcons = {
+interface colorPaletteType{
+  bg:string,
+  bar:string
+}
+
+const topicIcons:Record<string, JSX.Element> = {
   Array: <Layers size={28} />,
   Matrix: <Box size={28} />,
   String: <Code size={28} />,
   "Searching & Sorting": <Shuffle size={28} />,
 };
 
-const colorPalette = [
+
+
+const colorPalette:colorPaletteType[] = [
   { bg: "bg-green-100 text-green-600", bar: "from-green-400 to-green-600" },
   { bg: "bg-blue-100 text-blue-600", bar: "from-blue-400 to-blue-600" },
   { bg: "bg-purple-100 text-purple-600", bar: "from-purple-400 to-purple-600" },
@@ -30,10 +39,10 @@ const colorPalette = [
 
 const Questions = () => {
   const navigate = useNavigate();
-  const [topics, setTopics] = useState([]);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [errorMsg, setErrorMsg] = useState("");
+  const [topics, setTopics] = useState<AllTopicQuestionTypes[]>([]);
+  const [menuOpen, setMenuOpen] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [errorMsg, setErrorMsg] = useState<string>("");
   const token = localStorage.getItem("token");
   console.log(`API URL ${import.meta.env.VITE_API_URL}`)
 
@@ -62,9 +71,9 @@ const Questions = () => {
         const topicsData = await topicsRes.json();
         const progressData = await progressRes.json();
         // Merge progress into topics immediately
-        const mergedTopics = (topicsData.topics || []).map((topic) => {
+        const mergedTopics = (topicsData.topics || []).map((topic:AllTopicTypes) => {
           const tProg = (progressData.progress || []).find(
-            (p) => p.topicName === topic.topicName
+            (p:AllTopicQuestionTypes) => p.topicName === topic.topicName
           );
 
           return {
@@ -76,6 +85,7 @@ const Questions = () => {
         });
 
         setTopics(mergedTopics);
+        console.log(mergedTopics)
       } catch (err) {
         console.error(err);
         setErrorMsg("Something went wrong. Please try again.");
@@ -174,7 +184,7 @@ const Questions = () => {
           const total = topic.totalQuestions;
           const solved = topic.completed;
           const percent = topic.percentCompleted;
-          const colors = colorPalette[index % colorPalette.length];
+          const colors = colorPalette[index % colorPalette.length]!;
 
           return (
             <motion.div

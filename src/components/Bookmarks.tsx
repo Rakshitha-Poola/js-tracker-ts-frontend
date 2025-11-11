@@ -3,18 +3,36 @@ import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle, Bookmark, StickyNote } from "lucide-react";
 import { useQuestions } from "../context/QuestionContext";
 import { Link, useNavigate } from "react-router-dom";
+import type { TopicType } from "../types/globalTypes";
+
+export interface BookmarkQuestionType{
+  _id: string;
+  problem: string;
+  URL?: string;
+  URL2?: string;
+  Done: boolean;
+  Bookmark: boolean;
+  Notes?: string;
+  topicId: string;
+  topicName: string;
+}
+interface UseQuestionType{
+      topics:TopicType[], 
+      fetchTopics:() => Promise<void>, 
+      updateQuestion:(topicId: string, questionId: string, field: string, value: any) => void
+}
 
 const Bookmarks = () => {
-  const { topics, fetchTopics, updateQuestion } = useQuestions();
-  const [bookmarks, setBookmarks] = useState([]);
-  const [filteredBookmarks, setFilteredBookmarks] = useState([]);
-  const [topicOptions, setTopicOptions] = useState([]);
+  const { topics, fetchTopics, updateQuestion } = useQuestions() as UseQuestionType;
+  const [bookmarks, setBookmarks] = useState<BookmarkQuestionType[]>([]);
+  const [filteredBookmarks, setFilteredBookmarks] = useState<BookmarkQuestionType[]>([]);
+  const [topicOptions, setTopicOptions] = useState<string[]>([]);
 
 
-  const [showNotesMap, setShowNotesMap] = useState({});
-  const [localNotes, setLocalNotes] = useState({});
-  const [selectedTopic, setSelectedTopic] = useState("All");
-  const [loading, setLoading] = useState(true);
+  const [showNotesMap, setShowNotesMap] = useState<Record<string, boolean>>({});
+  const [localNotes, setLocalNotes] = useState<Record<string, string>>({});
+  const [selectedTopic, setSelectedTopic] = useState<string>("All");
+  const [loading, setLoading] = useState<boolean>(true);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -68,16 +86,16 @@ const Bookmarks = () => {
 
 
   // Toggle handlers
-  const toggleDone = (q) => updateQuestion(q.topicId, q._id, "Done", !q.Done);
-  const toggleBookmark = (q) => updateQuestion(q.topicId, q._id, "Bookmark", !q.Bookmark);
-  const toggleNotes = (q) => setShowNotesMap((prev) => ({ ...prev, [q._id]: !prev[q._id] }));
+  const toggleDone = (q:BookmarkQuestionType) => updateQuestion(q.topicId, q._id, "Done", !q.Done);
+  const toggleBookmark = (q:BookmarkQuestionType) => updateQuestion(q.topicId, q._id, "Bookmark", !q.Bookmark);
+  const toggleNotes = (q:BookmarkQuestionType) => setShowNotesMap((prev) => ({ ...prev, [q._id]: !prev[q._id] }));
 
-  const handleNoteChange = (q, value) => {
+  const handleNoteChange = (q:BookmarkQuestionType, value:string) => {
     setLocalNotes((prev) => ({ ...prev, [q._id]: value }));
     setShowNotesMap((prev) => ({ ...prev, [q._id]: true }));
   };
 
-  const handleNoteBlur = (q) => {
+  const handleNoteBlur = (q:BookmarkQuestionType) => {
     updateQuestion(q.topicId, q._id, "Notes", localNotes[q._id] ?? "");
   };
 
@@ -100,6 +118,7 @@ return ( <p className="text-center mt-20 text-gray-600">
           {selectedTopic !== "All" ? ` for "${selectedTopic}"` : ""}.
         </p>)
   }
+  console.log(showNotesMap)
 
   return (
     <div className="min-h-screen font-poppins bg-gray-50">
